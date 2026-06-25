@@ -1,0 +1,6 @@
+<div class="loader" [class.loader-sm]="size === 'sm'" [class.loader-lg]="size === 'lg'">
+  <span class="spinner"></span>
+  @if (size === 'lg') {
+    <p class="loader-text">{{ text }}</p>
+  }
+</div>

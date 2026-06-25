@@ -1,0 +1,82 @@
+<div class="container">
+  <div class="places-list">
+    @if (locationsList().length === 0) {
+      <div class="empty-places">
+        <img src="assets/svg/heart.svg" alt="Wishlist" class="icon" />
+
+        <h2 class="empty-title">Your wishlist is empty</h2>
+
+        <p class="empty-text">
+          Save places you would like to visit and build your personal travel bucket list for future
+          adventures.
+        </p>
+      </div>
+    }
+
+    @for (place of locationsList(); track place.properties.place_id) {
+      <div class="place">
+        <div class="place-header">
+          <div class="place-icon">
+            <img src="assets/svg/map-pin.svg" alt="svg" class="icon" />
+          </div>
+          <div class="place-info">
+            <h3 class="place-name">{{ place.properties.name || 'Unnamed place' }}</h3>
+            <p class="place-address">{{ place.properties.formatted }}</p>
+          </div>
+          @if (place.properties.distance) {
+            <span class="place-distance"
+              >{{ (place.properties.distance / 1000).toFixed(1) }} km</span
+            >
+          }
+        </div>
+
+        @if (place.properties.categories?.length) {
+          <div class="place-categories">
+            @for (cat of place.properties.categories.slice(0, 3); track cat) {
+              <span class="place-tag">{{ cat.split('.').pop() }}</span>
+            }
+          </div>
+        }
+
+        <div class="place-footer">
+          <div class="place-meta">
+            @if (place.properties.phone) {
+              <span class="meta-item">
+                <img src="assets/svg/phone.svg" alt="svg" class="icon-sm" />
+                {{ place.properties.phone }}
+              </span>
+            }
+            @if (place.properties.website) {
+              <a [href]="place.properties.website" target="_blank" class="meta-item link">
+                <img src="assets/svg/globe.svg" alt="svg" class="icon-sm" />
+                Website
+              </a>
+            }
+          </div>
+
+          <div class="place-actions">
+            <button type="button" class="btn btn-outline" (click)="viewDetails(place)">
+              Details
+            </button>
+            <button type="button" class="btn btn-icon" (click)="toggleWishlist(place)">
+              <img
+                [src]="isInWishlist(place) ? 'assets/svg/heart-fill.svg' : 'assets/svg/heart.svg'"
+                alt="svg"
+                class="icon"
+              />
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+@if (selectedPlace()) {
+  <app-place-details
+    [place]="selectedPlace()!"
+    [isInWishlist]="isInWishlist(selectedPlace()!)"
+    (close)="closeDetails()"
+    (wishlistToggle)="toggleWishlist($event)"
+  />
+}

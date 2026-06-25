@@ -1,0 +1,150 @@
+<div class="details-overlay" (click)="onOverlayClick($event)">
+  <div class="details-panel">
+    <div class="details-header">
+      <div class="details-title-row">
+        <div class="details-icon">
+          <img src="assets/svg/map-pin.svg" alt="location" class="icon" />
+        </div>
+        <div class="details-title-info">
+          <h2 class="details-name">{{ place.properties.name || 'Unnamed place' }}</h2>
+          @if (place.properties.distance) {
+            <span class="details-distance">
+              {{ (place.properties.distance / 1000).toFixed(1) }} km away
+            </span>
+          }
+        </div>
+      </div>
+      <button type="button" class="close-btn" (click)="close.emit()" aria-label="Close">
+        <img src="assets/svg/x.svg" alt="close" class="icon-sm" />
+      </button>
+    </div>
+
+    <div class="details-body">
+      <div class="detail-row">
+        <img src="assets/svg/map-pin.svg" alt="address" class="row-icon" />
+        <div class="row-content">
+          <span class="row-label">Address</span>
+          <span class="row-value">{{ place.properties.formatted || '—' }}</span>
+        </div>
+      </div>
+
+      @if (place.properties.city || place.properties.country) {
+        <div class="detail-row">
+          <img src="assets/svg/globe.svg" alt="region" class="row-icon" />
+          <div class="row-content">
+            <span class="row-label">Region</span>
+            <span class="row-value">
+              {{
+                [place.properties['city'], place.properties['state'], place.properties['country']]
+                  .filter((v) => !!v)
+                  .join(', ')
+              }}
+            </span>
+          </div>
+        </div>
+      }
+
+      @if (place.properties['postcode']) {
+        <div class="detail-row">
+          <img src="assets/svg/map-pin.svg" alt="postcode" class="row-icon" />
+          <div class="row-content">
+            <span class="row-label">Postcode</span>
+            <span class="row-value">{{ place.properties['postcode'] }}</span>
+          </div>
+        </div>
+      }
+
+      @if (place.properties.phone) {
+        <div class="detail-row">
+          <img src="assets/svg/phone.svg" alt="phone" class="row-icon" />
+          <div class="row-content">
+            <span class="row-label">Phone</span>
+            <a [href]="'tel:' + place.properties.phone" class="row-value row-link">
+              {{ place.properties.phone }}
+            </a>
+          </div>
+        </div>
+      }
+
+      @if (place.properties.website) {
+        <div class="detail-row">
+          <img src="assets/svg/globe.svg" alt="website" class="row-icon" />
+          <div class="row-content">
+            <span class="row-label">Website</span>
+            <a
+              [href]="place.properties.website"
+              target="_blank"
+              rel="noopener"
+              class="row-value row-link"
+            >
+              {{ place.properties.website }}
+            </a>
+          </div>
+        </div>
+      }
+
+      @if (place.properties['opening_hours']) {
+        <div class="detail-row">
+          <img src="assets/svg/clock.svg" alt="hours" class="row-icon" />
+          <div class="row-content">
+            <span class="row-label">Opening hours</span>
+            <span class="row-value">{{ place.properties['opening_hours'] }}</span>
+          </div>
+        </div>
+      }
+
+      @if (place.geometry?.coordinates) {
+        <div class="detail-row">
+          <img src="assets/svg/map-pin.svg" alt="coords" class="row-icon" />
+          <div class="row-content">
+            <span class="row-label">Coordinates</span>
+            <span class="row-value coords">
+              {{ place.geometry.coordinates[1].toFixed(5) }},
+              {{ place.geometry.coordinates[0].toFixed(5) }}
+            </span>
+          </div>
+        </div>
+      }
+
+      @if (place.properties.categories?.length) {
+        <div class="details-section">
+          <span class="section-label">Categories</span>
+          <div class="details-tags">
+            @for (cat of place.properties.categories; track cat) {
+              <span class="place-tag">{{ cat.split('.').pop() }}</span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="details-footer">
+      @if (place.geometry?.coordinates) {
+        <a
+          [href]="
+            'https://maps.google.com/?q=' +
+            place.geometry.coordinates[1] +
+            ',' +
+            place.geometry.coordinates[0]
+          "
+          target="_blank"
+          class="btn btn-outline"
+        >
+          <img src="assets/svg/map-pin.svg" alt="map" class="icon-sm" />
+          Open in Maps
+        </a>
+      }
+      <button type="button" class="btn btn-wishlist" (click)="onWishlist()">
+        @if (!isInWishlist) {
+          <img
+            src="assets/svg/wite-heart.svg"
+            alt="svg"
+            class="icon-sm"
+          />
+        }
+
+        {{ isInWishlist ? 'In Wishlist' : 'Add to Wishlist' }}
+      </button>
+    </div>
+  </div>
+</div>

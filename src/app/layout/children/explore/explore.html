@@ -1,0 +1,124 @@
+<div class="container">
+  <form [formGroup]="searchForm" (ngSubmit)="searchPlaces()" class="location-form">
+    <div class="form-fields">
+      <div class="form-group">
+        <label for="location" class="subtitle">Location</label>
+        <div class="input-wrapper">
+          <img src="assets/svg/map-pin.svg" alt="svg" class="icon" />
+          <input
+            type="string"
+            id="location"
+            formControlName="location"
+            class="input"
+            placeholder="Enter city name (e.g., Paris, Tokyo, New York)"
+          />
+        </div>
+      </div>
+
+      <div class="form-group select-group">
+        <label for="location" class="subtitle">Category</label>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-select formControlName="category" class="custom-select">
+            @for (cat of categories; track cat.value) {
+              <mat-option [value]="cat.value">{{ cat.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <button type="submit" class="btn submit-btn" [disabled]="searchForm.invalid || isLoading()">
+      @if (isLoading()) {
+        <app-loader size="sm" />
+      } @else {
+        <img src="assets/svg/search.svg" alt="svg" class="icon" />
+        Search place
+      }
+    </button>
+  </form>
+
+  <div class="places-list">
+    @if (isLoading()) {
+      <app-loader size="lg" text="Searching for places..." />
+    } @else if (locationsList().length === 0) {
+      <div class="empty-places">
+        <img src="assets/svg/map-pin.svg" alt="svg" class="icon" />
+        <h2 class="empty-title">Start exploring</h2>
+        <p class="empty-text">
+          Enter a city name to discover amazing tourist attractions and add them to your travel
+          wishlist.
+        </p>
+      </div>
+    }
+
+    @if (!isLoading()) {
+      @for (place of locationsList(); track place.properties.place_id) {
+        <div class="place">
+          <div class="place-header">
+            <div class="place-icon">
+              <img src="assets/svg/map-pin.svg" alt="svg" class="icon" />
+            </div>
+            <div class="place-info">
+              <h3 class="place-name">{{ place.properties.name || 'Unnamed place' }}</h3>
+              <p class="place-address">{{ place.properties.formatted }}</p>
+            </div>
+            @if (place.properties.distance) {
+              <span class="place-distance"
+                >{{ (place.properties.distance / 1000).toFixed(1) }} km</span
+              >
+            }
+          </div>
+
+          @if (place.properties.categories?.length) {
+            <div class="place-categories">
+              @for (cat of place.properties.categories.slice(0, 3); track cat) {
+                <span class="place-tag">{{ cat.split('.').pop() }}</span>
+              }
+            </div>
+          }
+
+          <div class="place-footer">
+            <div class="place-meta">
+              @if (place.properties.phone) {
+                <span class="meta-item">
+                  <img src="assets/svg/phone.svg" alt="svg" class="icon-sm" />
+                  {{ place.properties.phone }}
+                </span>
+              }
+              @if (place.properties.website) {
+                <a [href]="place.properties.website" target="_blank" class="meta-item link">
+                  <img src="assets/svg/globe.svg" alt="svg" class="icon-sm" />
+                  Website
+                </a>
+              }
+            </div>
+
+            <div class="place-actions">
+              <button type="button" class="btn btn-outline" (click)="viewDetails(place)">
+                Details
+              </button>
+              <button type="button" class="btn btn-icon" (click)="toggleWishlist(place)">
+                <img
+                  [src]="
+                    isInWishlist(place) ? 'assets/svg/heart-fill.svg' : 'assets/svg/heart.svg'
+                  "
+                  alt="svg"
+                  class="icon"
+                />
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    }
+  </div>
+</div>
+
+@if (selectedPlace()) {
+  <app-place-details
+    [place]="selectedPlace()!"
+    [isInWishlist]="isInWishlist(selectedPlace()!)"
+    (close)="closeDetails()"
+    (wishlistToggle)="toggleWishlist($event)"
+  />
+}
