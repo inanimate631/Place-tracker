@@ -2,6 +2,13 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.0.4.
 
+## 🌍 Live Demo
+
+Deployed version of the application:
+
+👉 https://place-tracker-git-main-inanimate631s-projects.vercel.app/explore
+
+
 ## Development server
 
 To start a local development server, run:
